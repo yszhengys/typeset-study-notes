@@ -1,0 +1,80 @@
+% 演示页。把这里的命令用于新材料，勿把示例文字带入用户文稿。
+\input{layout.tex}
+\hypersetup{pdftitle={等差数列与求和}}
+\course{数学与程序设计\enspace\textbar\enspace 数列}
+\begin{document}
+\startpage{}{10.9}{18.25}{3.9}{6.5}{11.5}
+\fronttitle{数学与程序设计}{等差数列与求和}
+\chaptertitle{1. 从相邻项到部分和}
+\sectiontitle{1.1 通项与公差}
+\plain{等差数列的相邻两项，后一项减去前一项所得的差恒为 \(d\)。记首项为 \(a_1\)，称 \(d\) 为公差。}
+\pointrow{{\HB 递推式}\quad 对每个正整数 \(k\)，有 \(a_{k+1}=a_k+d\)。}
+\pointrow{{\HB 通项公式}\quad 从首项走到第 \(n\) 项，一共加了 \(n-1\) 次公差。}
+\mathrow{a_n=a_1+(n-1)d.}
+\headC{数列中的两类问题}
+\topen{10.5}{18.3}{8}
+\treeLine{}{{\HB 等差数列}}
+\treeLine{\treeT}{{\HB 求某一项}}
+\treeLine{\treeV\treeT}{已知前一项，代入递推式。}
+\treeLine{\treeV\treeL}{已知首项、公差和项数，代入通项公式。}
+\treeLine{\treeL}{{\HB 求前 \(n\) 项的和}}
+\treeLine{\treeBlank\treeT}{已知首项和末项，按首尾配对。}
+\treeLine{\treeBlank\treeL}{已知首项和公差，先用通项公式求末项。}
+\tclose
+\sectiontitle{1.2 倒序相加}
+\plain{把前 \(n\) 项的和记为 \(S_n\)。将加数按正序和逆序各写一行，同一列的两个数之和均为 \(a_1+a_n\)。}
+\mblock{S_n &= a_1+a_2+\cdots+a_{n-1}+a_n,\\
+        S_n &= a_n+a_{n-1}+\cdots+a_2+a_1,\\
+        2S_n &= n(a_1+a_n).}
+\mathrow{S_n=\frac{n(a_1+a_n)}{2}=n a_1+\frac{n(n-1)}{2}d.}
+\exampletitle{例题 1　连续奇数之和}
+\plain{取 \(a_1=1\)、\(d=2\)。前四项与对应的部分和如下表所示。}
+\starttable{10}{14.5}{5.3}
+\hbox{\begin{tabular}{@{}ccc@{}}\ttop
+\cell{.22}{\centering\HB}{项数 \(n\)} & \cell{.36}{\centering\HB}{第 \(n\) 项 \(a_n\)} & \cell{.42}{\centering\HB}{前 \(n\) 项和 \(S_n\)}\\ \tmid
+\cell{.22}{\centering}{1} & \cell{.36}{\centering}{1} & \cell{.42}{\centering}{1}\\ \tsep
+\cell{.22}{\centering}{2} & \cell{.36}{\centering}{3} & \cell{.42}{\centering}{4}\\ \tsep
+\cell{.22}{\centering}{3} & \cell{.36}{\centering}{5} & \cell{.42}{\centering}{9}\\ \tsep
+\cell{.22}{\centering}{4} & \cell{.36}{\centering}{7} & \cell{.42}{\centering}{16}\\ \tbottom
+\end{tabular}}\finishtable
+\plain{一般地，\(a_n=2n-1\)，故 \(S_n=n[1+(2n-1)]/2=n^2\)。}
+\finishpage
+\startpage{第 2 章　循环求和}{11}{18.5}{4.35}{6.5}{11.5}
+\chaptertitle{2. 用 C 语言计算部分和}
+\sectiontitle{2.1 逐项累加}
+\exampletitle{例题 2　计算前若干个正奇数的和}
+\plain{输入一个满足 \(1\leq n\leq 100\) 的正整数，依次累加前 \(n\) 个正奇数，输出它们的和。}
+\numrow{1}{将 \texttt{sum} 初始化为 \(0\)。}
+\numrow{2}{对 \(i=1,2,\ldots,n\)，将第 \(i\) 个正奇数 \(2i-1\) 加入 \texttt{sum}。}
+\numrow{3}{输出 \texttt{sum}，并用公式 \(S_n=n^2\) 核对结果。}
+\headC{参考程序}
+\begin{codebox}
+#include <stdio.h>
+
+int main(void) {
+    int n, sum = 0;
+    if (scanf("%d", &n) != 1 || n < 1 || n > 100) {
+        return 1;
+    }
+
+    for (int i = 1; i <= n; ++i) {
+        sum += 2 * i - 1;  // 第 i 个正奇数
+    }
+    printf("%d\n", sum);
+    return 0;
+}
+\end{codebox}
+\headD{输入样例}
+\begin{codebox}
+4
+\end{codebox}
+\headD{输出样例}
+\begin{codebox}
+16
+\end{codebox}
+\sectiontitle{2.2 核对循环结果}
+\plain{第 \(i\) 次循环执行之前，已经累加了 \(i-1\) 项。假设此时 \(\texttt{sum}=(i-1)^2\)，则本次执行之后有}
+\mblock{(i-1)^2+(2i-1)&=i^2-2i+1+2i-1\\&=i^2.}
+\plain{初始值满足 \(0=0^2\)。循环结束时已经累加了 \(n\) 项，因此程序输出 \(n^2\)。}
+\finishpage
+\end{document}

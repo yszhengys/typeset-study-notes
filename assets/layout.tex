@@ -1,0 +1,102 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[paper=a4paper,left=18.5mm,right=18.5mm,top=20.7mm,bottom=18mm,headheight=15pt,headsep=10pt,footskip=25pt]{geometry}
+\usepackage{fontspec,amsmath,unicode-math}
+\setmainfont{Noto Serif CJK SC}[ItalicFont={Noto Serif CJK SC},BoldItalicFont={Noto Serif CJK SC Bold}]
+\setsansfont{Noto Sans CJK SC}[ItalicFont={Noto Sans CJK SC},BoldItalicFont={Noto Sans CJK SC Bold}]
+\setmonofont{Noto Sans Mono CJK SC}[Ligatures=NoCommon]
+\setmathfont{Latin Modern Math}
+\usepackage{array,fancyhdr,graphicx,fancyvrb}
+\usepackage[unicode=true,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=false,hidelinks,hypertexnames=false]{hyperref}
+% 用 XeLaTeX 编译。课程信息、题目和正文在主文件中设置。
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus .85pt minus .15pt
+\def\size#1#2{\fontsize{#1pt}{#2pt}\selectfont}
+\def\HB{\sffamily\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{0pt}
+\setlength{\lineskip}{2.3pt}
+\setlength{\lineskiplimit}{1.8pt}
+\setlength{\jot}{4.2pt}
+\setlength{\mathsurround}{.65pt}
+\AtBeginDocument{\thinmuskip=3mu \medmuskip=3.5mu plus 1mu minus 2mu \thickmuskip=5mu plus 2mu minus 2mu}
+\hyphenpenalty=9000 \exhyphenpenalty=9000
+\binoppenalty=7000 \relpenalty=7000 \tolerance=1700 \emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\runtitle}{}
+\newcommand{\lefttitle}{}
+\newcommand{\course}[1]{\renewcommand{\lefttitle}{#1}}
+\fancyhead[L]{\sffamily\size{9.2}{12}\lefttitle}
+\fancyhead[R]{\sffamily\size{9.2}{12}\runtitle}
+\newcommand{\pagenum}{\sffamily\size{9}{11}\ifnum\value{page}<10 0\fi\thepage}
+\fancyfoot[C]{\pagenum}
+\renewcommand{\headrulewidth}{.42pt}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\pagenum}}
+\newcommand{\fronttitle}[2]{%
+  \thispagestyle{opening}\vskip -19pt
+  {\centering\sffamily\if\relax\detokenize{#1}\relax\else\size{13.2}{18}#1\par\vskip 4pt\fi
+   \bfseries\size{20.4}{27}#2\par}
+  \vskip 10pt\hrule height .7pt}
+\newbox\allbody
+\newlength{\pargap}
+\newlength{\dispGap}
+\newlength{\sectionGap}
+\newlength{\subGap}
+% 参数依次为右页眉、正文字号、基线间距、段间距、公式间距、标题前距。数值以 pt 计。
+\newcommand{\startpage}[6]{%
+    \def\runtitle{#1}\setlength{\pargap}{#4pt}\setlength{\dispGap}{#5pt}\setlength{\sectionGap}{#6pt}\setlength{\subGap}{.68\sectionGap}
+    \setbox\allbody=\vbox\bgroup
+    \hsize=\textwidth \linewidth=\textwidth \size{#2}{#3}%
+    \rightskip=0pt plus .65em \parfillskip=0pt plus 1fil
+    \abovedisplayskip=0pt\belowdisplayskip=0pt\abovedisplayshortskip=0pt\belowdisplayshortskip=0pt%
+    \lineskip=2pt \lineskiplimit=1.6pt\relax}
+\newcommand{\normalpage}[1]{\startpage{#1}{10.8}{17.8}{3.3}{5}{10}}
+\newcommand{\finishpage}{\par\egroup
+    \typeout{PAGEHEIGHT \thepage: \the\dimexpr\ht\allbody+\dp\allbody\relax \space / \the\textheight, spare \the\dimexpr\textheight-\ht\allbody-\dp\allbody\relax}%
+    \ifdim\dimexpr\ht\allbody+\dp\allbody\relax>\textheight
+       \PackageWarning{layout}{Page \thepage\space too tall. Split its source at a logical break}%
+       \unvbox\allbody
+    \else
+       \nointerlineskip\box\allbody
+    \fi\vfil\clearpage}
+\newcommand{\headA}[1]{\par\addvspace{\sectionGap}\begingroup\HB\size{15.5}{22}\noindent #1\par\endgroup\vskip 2.3pt}
+\newcommand{\headB}[1]{\par\addvspace{\sectionGap}\begingroup\HB\size{13.4}{20.2}\noindent #1\par\endgroup\vskip 1.8pt}
+\newcommand{\headC}[1]{\par\addvspace{\subGap}\begingroup\HB\size{11.9}{18.5}\noindent #1\par\endgroup\vskip 1pt}
+\newcommand{\headD}[1]{\par\addvspace{\subGap}\begingroup\HB\size{11.1}{17}\noindent #1\par\endgroup}
+\newcounter{notesmark}
+\newcommand{\marknote}[2]{\stepcounter{notesmark}\pdfbookmark[#1]{#2}{note\arabic{notesmark}}}
+\newcommand{\chaptertitle}[1]{\marknote{0}{#1}\headA{#1}}
+\newcommand{\sectiontitle}[1]{\marknote{1}{#1}\headB{#1}}
+\newcommand{\exampletitle}[1]{\marknote{2}{#1}\headC{#1}}
+\newcommand{\itemrow}[4]{\par\addvspace{\pargap}\begingroup
+   \leftskip=#1em\relax\advance\leftskip by #2em\relax
+   \noindent\llap{\makebox[#2em][l]{#3}}#4\par\endgroup}
+\newcommand{\plain}[1]{\par\addvspace{\pargap}\noindent #1\par}
+\newcommand{\mathrow}[1]{\par\addvspace{\dispGap}\nointerlineskip\hbox to\linewidth{\hfil\(\displaystyle #1\)\hfil}\nobreak\vskip\dispGap\relax}
+\newcommand{\mblock}[1]{\mathrow{\begin{aligned}#1\end{aligned}}}
+\newcommand{\ttop}{\noalign{\hrule height .82pt}}
+\newcommand{\tmid}{\noalign{\hrule height .5pt}}
+\newcommand{\tsep}{\noalign{\hrule height .2pt}}
+\newcommand{\tbottom}{\noalign{\hrule height .72pt}}
+\newlength{\cellpad}
+\newcommand{\cell}[3]{\parbox[c]{#1\linewidth}{\vskip\cellpad\hbox to\hsize{\hss\parbox[c]{\dimexpr\hsize-5pt}{\setlength{\mathsurround}{0pt}#2\noindent#3\par}\hss}\vskip\cellpad}}
+\newcommand{\starttable}[3]{\par\addvspace{5pt}\begingroup\size{#1}{#2}\setlength{\cellpad}{#3pt}\renewcommand{\arraystretch}{.08}\nointerlineskip}
+\newcommand{\finishtable}{\par\endgroup\vskip 3pt}
+\newcommand{\bulletm}{\raisebox{.18ex}{\(\scriptstyle\bullet\)}}
+\newcommand{\dashed}{\raisebox{.43ex}{\rule{.61em}{.51pt}}}
+\newcommand{\tinydot}{\raisebox{.29ex}{\rule{.24em}{.24em}}}
+\newcommand{\pointrow}[1]{\itemrow{0}{1.18}{\bulletm}{#1}}
+\newcommand{\subrow}[1]{\itemrow{1.37}{1.18}{\dashed}{#1}}
+\newcommand{\detailrow}[1]{\itemrow{2.74}{1.18}{\tinydot}{#1}}
+\newcommand{\numrow}[2]{\itemrow{0}{1.44}{{\HB #1.}}{#2}}
+\newlength{\treeH}
+\newcommand{\treeV}{\hbox to 16pt{\kern 4pt\smash{\vrule width .44pt height .55\treeH depth .47\treeH}\hfil}}
+\newcommand{\treeT}{\hbox to 16pt{\kern 4pt\smash{\vrule width .44pt height .55\treeH depth .47\treeH}\smash{\vrule width 8pt height .22pt depth .22pt}\hfil}}
+\newcommand{\treeL}{\hbox to 16pt{\kern 4pt\smash{\vrule width .44pt height .55\treeH depth .22pt}\smash{\vrule width 8pt height .22pt depth .22pt}\hfil}}
+\newcommand{\treeBlank}{\hspace{16pt}}
+\newcommand{\treeLine}[2]{\nointerlineskip\hbox to \hsize{\vrule height .72\treeH depth .28\treeH width 0pt\raisebox{.28em}[0pt][0pt]{#1}\smash{#2}\hfil}}
+\newcommand{\topen}[3]{\par\addvspace{4pt}\begingroup\setlength{\treeH}{#2pt}\setlength{\fboxsep}{#3pt}\setlength{\fboxrule}{.5pt}\sffamily\size{#1}{#2}\nointerlineskip\setbox0=\vbox\bgroup\hsize=\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\newcommand{\tclose}{\egroup\hbox{\fbox{\box0}}\endgroup\vskip 2pt}
+% 代码框使用原样排版。长代码按逻辑块主动拆开，并检查长行。
+\newcommand{\codeface}{\size{9.8}{14}\XeTeXlinebreaklocale ""}
+\DefineVerbatimEnvironment{codebox}{Verbatim}{frame=single,framerule=.5pt,framesep=7pt,fontsize=\codeface,numbersep=0pt,tabsize=4,obeytabs=true,listparameters={\setlength{\topsep}{5pt}\setlength{\partopsep}{0pt}}}

@@ -1,0 +1,22 @@
+% 复制本文件并替换示例文字。编译器选 XeLaTeX。
+\input{layout.tex}
+\hypersetup{pdftitle={文档标题}}
+\course{课程名或文档短标题}
+\begin{document}
+\normalpage{}
+\fronttitle{课程名及范围}{文档标题}
+\chaptertitle{1. 章标题}
+\sectiontitle{1.1 节标题}
+\plain{在这里放入原文。短公式可随文排版，如 \(f(x)=x^2\)。}
+\pointrow{{\HB 条目名称}\quad 条目正文。}
+\subrow{二级条目。}
+\detailrow{三级条目。}
+\exampletitle{例题标题}
+\plain{例题正文。}
+% 公式、表格和代码请参照 sample.tex。不要保留与原文无关的示例文字。
+\finishpage
+% 后续各页使用如下结构。
+% \normalpage{本页所属章节}
+% \plain{正文。}
+% \finishpage
+\end{document}
