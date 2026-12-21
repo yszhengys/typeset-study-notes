@@ -1,0 +1,11 @@
+/demo/
+/work/
+__pycache__/
+*.py[cod]
+*.aux
+*.out
+*.log
+*.fls
+*.synctex.gz
+*-review/
+.DS_Store
