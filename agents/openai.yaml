@@ -1,0 +1,4 @@
+interface:
+  display_name: "白底黑字讲义排版"
+  short_description: "将中文理工科笔记转写为带公式、代码框、表格和书签的 A4 讲义 PDF"
+  default_prompt: "用 $typeset-study-notes 将这份材料原样转写为白底黑字的 A4 PDF，保留所有公式、表格和代码。"
