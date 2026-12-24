@@ -1,61 +1,57 @@
-# 白底黑字讲义排版 · typeset-study-notes
+**简体中文**　|　[English](README.en.md)
 
-一个面向中文理工科课程的 Agent Skill。把笔记、截图、Markdown 或粘贴的文本转写成可搜索的 A4 PDF，保留原文的推导、记号和代码。适合纸质打印和在平板上批注。
+# 白底黑字 PDF 模板
 
-[查看两页 PDF 样张](docs/sample.pdf) · [查看示例源码](assets/sample.tex) · [阅读排版细则](references/typesetting.md)
+`typeset-study-notes` 是一个可复用的 PDF 排版模板，面向支持 Agent Skills 的助手。新建 PDF 时默认使用同一套字体、页边距、标题和图表样式。文档写什么、如何组织，由你当次的请求决定。
+
+[查看 PDF 样张](docs/sample.pdf) · [查看样张源码](assets/sample.tex) · [查看版式参数](references/typesetting.md)
+
+## 同一套版式，三种用法
+
+| 任务 | 示例请求 | 如何处理内容 |
+| --- | --- | --- |
+| 新建文档 | 写一份两页的活动方案，做成 PDF。 | 按要求创作，直接排版成稿。无需原稿，也没有固定的章节结构。 |
+| 文字转写 | 把上面的回答原样导出为 PDF。 | 逐字保留正文、标点、编号、公式和代码，只还原排版标记。 |
+| 图片转写 | 把这几张板书照片转写成 PDF。 | 尽可能逐字保留可辨内容，包括旁注、图示和上下标。仅在确实看不清的位置做标记。 |
+
+要求「原题照录，另附详解」时，原题逐字保留，详解按要求撰写。指定横版、其他纸型、颜色或专用模板时，指定项优先，其他部分继续使用默认值。只需合并、拆分或新增书签时，保留原页面。
+
+## 默认样式
+
+- **页面**　A4 竖版单栏，白底黑字。左右边距各 18.5 mm，上边距 20.7 mm，下边距 18 mm。首页隐藏页眉，页码从 01 开始。
+- **文字**　宋体正文，黑体标题。正文 10.8 pt，基线间距 17.8 pt。文字可检索，分级标题带书签。
+- **数学与图表**　公式使用数学字体，长推导按关系符对齐。表格用细横线，图形以线型、标记和标签区分。
+- **代码**　行内代码用等宽字体。代码块、输入和输出各用独立的白底黑框，保留缩进、空行和引号。
 
 ## 使用
 
-让支持 Agent Skills 的助手加载本仓库根目录的 [SKILL.md](SKILL.md)，同时保留所有子目录。也可以将仓库克隆到助手的个人技能目录中。
+让助手加载仓库根目录的 [SKILL.md](SKILL.md)，并保留各子目录。支持自动调用时，照常提出 PDF 请求即可。需要点名调用时可以这样写。
+
+> 用 $typeset-study-notes 把这份材料做成 PDF。
+
+如需本地使用，可将仓库克隆到助手的技能目录。
 
 ~~~sh
 git clone https://github.com/yszhengys/typeset-study-notes.git
 ~~~
 
-上传材料后，可以直接发送下面这句话。
-
-> 用 $typeset-study-notes 把这份笔记完整转写为 PDF。保留编号和全部推导，程序与输入输出分开加框。
-
-助手负责识别材料和组织分页。随附的脚本编译助手整理好的 XeLaTeX 源码，并导出逐页预览、提取文本和编译日志，方便校对。脚本本身不做 OCR。
-
-## 版式
-
-- 采用 A4 竖版单栏、白底黑字、宋体正文与黑体标题，含连续页码与分级书签。
-- 使用数学字体排版公式，支持等号对齐的多步推导、上下标、反应方程式和矩阵。
-- 表格使用细横线。树状图具有连续的分支线，程序和输入输出使用带细边框的等宽字体。
-- 编译时检查缺字、溢出和分页。使用 PyMuPDF 时还会检查页幅、文本边界和书签目标。
-
 ## 本地试排
 
-需要 Python 3.9 或更高版本、含 XeLaTeX 的 TeX 发行版、Noto Serif CJK SC、Noto Sans CJK SC、Noto Sans Mono CJK SC 和 Latin Modern Math。另需 PyMuPDF 或 Poppler 生成预览。字体由本机提供。不同字体版本可能影响换行。
+准备 Python 3.9+、XeLaTeX、Noto Serif CJK SC、Noto Sans CJK SC、Noto Sans Mono CJK SC、Latin Modern Math，以及 PyMuPDF 或 Poppler。字体版本会影响换行。
 
-在仓库根目录试排[两页样张](assets/sample.tex)，查看数列公式、树图、表格及 C 语言示例。
-
-~~~sh
-python3 scripts/build.py assets/sample.tex -o demo/notes.pdf
-~~~
-
-预览位于 demo/notes-review。建立新文稿时使用下面的命令。
+在仓库根目录编译两页样张，或建立新文稿。
 
 ~~~sh
+python3 scripts/build.py assets/sample.tex -o demo/sample.pdf
 python3 scripts/build.py --init work
 ~~~
 
-在 work/main.tex 中替换占位文字，按照[排版细则](references/typesetting.md)划分页面。只编译已经审阅过的源文件。
+用自己的内容替换 `work/main.tex` 中的占位文字，仅编译已审阅的本地源码。
 
 ~~~sh
-python3 scripts/build.py work/main.tex -o work/lecture.pdf
+python3 scripts/build.py work/main.tex -o work/document.pdf
 ~~~
 
-已有输出或非空预览目录会受到保护。重新编译时请使用新的输出文件名，显式指定预览目录时也请选择空目录。交付前请逐页核对，特别留意公式符号、表格对应关系和代码缩进。
+[编译脚本](scripts/build.py)负责生成 PDF、逐页预览、提取文本和日志。内容创作和图片识别由助手完成。交付前检查 `work/document-review/` 中的预览与日志，逐页核对字形、分页和书签。重新编译时请使用未占用的输出路径和空的预览目录。
 
-## 主要文件
-
-| 文件 | 用途 |
-| --- | --- |
-| [SKILL.md](SKILL.md) | 触发条件、转写流程与验收规则 |
-| [layout.tex](assets/layout.tex) | 字体、页边距、标题、页眉页脚与排版命令 |
-| [main.tex](assets/main.tex) | 新讲义的入口文件 |
-| [sample.tex](assets/sample.tex) | 可独立编译的示例正文 |
-| [build.py](scripts/build.py) | 编译、检查与导出预览 |
-| [typesetting.md](references/typesetting.md) | 各类内容的排版方法 |
+特殊版式仅需调整工作副本。使用 `--page-mm 297 210` 核对横向 A4，使用 `--allow-color` 允许指定的彩色文字。这些选项只影响检查，版式由 TeX 源码决定。
