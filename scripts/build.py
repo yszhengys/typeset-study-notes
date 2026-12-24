@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Initialize or compile a handout and produce page images for review. Python 3.9+."""
+"""Initialize or compile a PDF document and produce page images for review. Python 3.9+."""
 import argparse
+import math
 import os
 from pathlib import Path
 import re
@@ -10,6 +11,16 @@ import sys
 import tempfile
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
+A4_MM = (210.0, 297.0)
+
+
+def review_size(width, height, page_mm, page_number):
+    """Compare the actual page in PDF points with the requested size in mm."""
+    expected_w, expected_h = (value * 72 / 25.4 for value in page_mm)
+    if abs(width - expected_w) > 1 or abs(height - expected_h) > 1:
+        return (f"Page {page_number}: expected {page_mm[0]:g} x {page_mm[1]:g} mm, "
+                f"got {width*25.4/72:.1f} x {height*25.4/72:.1f} mm.")
+    return None
 
 
 def run(args, cwd, env=None):
@@ -57,7 +68,7 @@ def tex_env(tmp, src):
     return env
 
 
-def review_pdf(pdf, dest, want_outline, dpi):
+def review_pdf(pdf, dest, want_outline, dpi, page_mm=A4_MM, allow_color=False):
     """Export pages and text. Fail on visible clipping, blank pages and broken bookmarks."""
     problems = []
     try:
@@ -72,13 +83,23 @@ def review_pdf(pdf, dest, want_outline, dpi):
             if not shutil.which(exe):
                 raise RuntimeError("Install PyMuPDF or Poppler for preview generation.")
         info = run(["pdfinfo", pdf], dest, dict(os.environ, LC_ALL="C"))
-        if not re.search(r"Page size:.*\(A4\)", info):
-            problems.append("Check page size. Expected A4.")
+        count = re.search(r"^Pages:\s*(\d+)", info, re.M)
+        if not count:
+            raise RuntimeError("Cannot determine PDF page count.")
+        pages = int(count.group(1))
+        info = run(["pdfinfo", "-f", 1, "-l", pages, pdf], dest, dict(os.environ, LC_ALL="C"))
+        sizes = re.findall(r"^Page\s+(\d+)\s+size:\s+([\d.]+) x ([\d.]+) pts", info, re.M)
+        if len(sizes) != pages:
+            problems.append("Cannot verify all PDF page sizes.")
+        for num, width, height in sizes:
+            issue = review_size(float(width), float(height), page_mm, num)
+            if issue:
+                problems.append(issue)
         run(["pdftoppm", "-r", dpi, "-png", pdf, "page"], dest)
         run(["pdftotext", "-layout", pdf, "text.txt"], dest)
         if not (dest / "text.txt").read_text(encoding="utf-8").strip():
             problems.append("PDF contains no selectable text.")
-        print("Poppler fallback. Inspect bookmark targets and page margins manually.")
+        print("Poppler fallback. Inspect colors, bookmark targets and page margins manually.")
         return problems
     with fitz.open(pdf) as doc:
         toc = doc.get_toc()
@@ -89,8 +110,9 @@ def review_pdf(pdf, dest, want_outline, dpi):
         text = []
         for num, page in enumerate(doc, 1):
             w, h = page.rect.width, page.rect.height
-            if abs(w - 595.28) > 1 or abs(h - 841.89) > 1:
-                problems.append(f"Page {num} is not portrait A4.")
+            issue = review_size(w, h, page_mm, num)
+            if issue:
+                problems.append(issue)
             spans = [s for b in page.get_text("dict", flags=0)["blocks"]
                      for line in b.get("lines", []) for s in line["spans"] if s["text"].strip()]
             body = [s for s in spans if 55 < s["origin"][1] < h - 45]
@@ -99,7 +121,7 @@ def review_pdf(pdf, dest, want_outline, dpi):
             if any(s["bbox"][0] < 44 or s["bbox"][2] > w-44 or
                    s["bbox"][1] < 8 or s["bbox"][3] > h-8 for s in spans):
                 problems.append(f"Page {num} has text outside the expected bounds.")
-            if any(s["color"] != 0 for s in spans):
+            if not allow_color and any(s["color"] != 0 for s in spans):
                 problems.append(f"Page {num} contains colored text.")
             page_text = page.get_text()
             if "\ufffd" in page_text:
@@ -115,7 +137,7 @@ def review_pdf(pdf, dest, want_outline, dpi):
     return problems
 
 
-def compile_notes(src, output, review, dpi):
+def compile_notes(src, output, review, dpi, page_mm=A4_MM, allow_color=False):
     if not shutil.which("xelatex"):
         raise RuntimeError("XeLaTeX is required. Install a distribution with XeTeX.")
     if src.suffix.lower() != ".tex" or not src.is_file():
@@ -150,7 +172,7 @@ def compile_notes(src, output, review, dpi):
         want_outline = re.search(r"\\(?:chaptertitle|sectiontitle|exampletitle|marknote|pdfbookmark)\b",
                                  src.read_text(encoding="utf-8"))
         pdf = tmp / "document.pdf"
-        issues.extend(review_pdf(pdf, review, want_outline, dpi))
+        issues.extend(review_pdf(pdf, review, want_outline, dpi, page_mm, allow_color))
         print(f"Review images and extracted text: {review}")
         if issues:
             shutil.copyfile(pdf, review / "draft.pdf")
@@ -166,10 +188,15 @@ def main():
     ap.add_argument("--init", type=Path, metavar="DIR", help="Copy the clean starter and layout")
     ap.add_argument("-o", "--output", type=Path, help="Destination PDF, default next to source")
     ap.add_argument("--review", type=Path, help="New folder for page images, log and text")
+    ap.add_argument("--page-mm", type=float, nargs=2, metavar=("WIDTH", "HEIGHT"),
+                    help="Expected size for an explicit layout override (default 210 297). "
+                         "Set the actual paper dimensions in the working TeX file.")
+    ap.add_argument("--allow-color", action="store_true",
+                    help="Allow explicitly requested colored text during validation")
     ap.add_argument("--dpi", default=144, type=int, choices=range(72, 301), metavar="72..300")
     args = ap.parse_args()
     if args.init:
-        if args.source or args.output or args.review:
+        if args.source or args.output or args.review or args.page_mm or args.allow_color:
             ap.error("Use --init DIR separately.")
         init(args.init.resolve())
     else:
@@ -178,7 +205,9 @@ def main():
         src = args.source.resolve()
         output = (args.output or src.with_suffix(".pdf")).absolute()
         review = (args.review or output.with_name(output.stem+"-review")).absolute()
-        compile_notes(src, output, review, args.dpi)
+        if args.page_mm and any(not math.isfinite(v) or v <= 0 for v in args.page_mm):
+            ap.error("--page-mm requires two positive, finite dimensions.")
+        compile_notes(src, output, review, args.dpi, args.page_mm or A4_MM, args.allow_color)
 
 
 if __name__ == "__main__":
