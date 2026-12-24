@@ -1,13 +1,15 @@
 \documentclass[a4paper,11pt]{article}
 \usepackage[paper=a4paper,left=18.5mm,right=18.5mm,top=20.7mm,bottom=18mm,headheight=15pt,headsep=10pt,footskip=25pt]{geometry}
 \usepackage{fontspec,amsmath,unicode-math}
+% 保留外文中的直撇号，避免中日韩字体把它排成全宽弯引号。
+\defaultfontfeatures[\rmfamily,\sffamily]{}
 \setmainfont{Noto Serif CJK SC}[ItalicFont={Noto Serif CJK SC},BoldItalicFont={Noto Serif CJK SC Bold}]
 \setsansfont{Noto Sans CJK SC}[ItalicFont={Noto Sans CJK SC},BoldItalicFont={Noto Sans CJK SC Bold}]
 \setmonofont{Noto Sans Mono CJK SC}[Ligatures=NoCommon]
 \setmathfont{Latin Modern Math}
 \usepackage{array,fancyhdr,graphicx,fancyvrb}
 \usepackage[unicode=true,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=false,hidelinks,hypertexnames=false]{hyperref}
-% 用 XeLaTeX 编译。课程信息、题目和正文在主文件中设置。
+% 用 XeLaTeX 编译。文档标题、页眉和正文在主文件中设置。
 \XeTeXlinebreaklocale "zh"
 \XeTeXlinebreakskip=0pt plus .85pt minus .15pt
 \def\size#1#2{\fontsize{#1pt}{#2pt}\selectfont}
